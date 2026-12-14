@@ -24,6 +24,8 @@ def test_parent_child_expansion_deduplicates_parents():
 
 def test_prompt_includes_question_and_source_citation_label():
     prompt = build_grounded_prompt("How much leave?", [{"source": "leave.txt", "text": "18 days"}])
-    assert "How much leave?" in prompt
-    assert "[Source 1: leave.txt]" in prompt
-    assert "not establish the answer" in prompt
+    # Normalize newlines and repeated whitespace before checking a sentence split across lines.
+    normalized_prompt = " ".join(prompt.split())
+    assert "How much leave?" in normalized_prompt
+    assert "[Source 1: leave.txt]" in normalized_prompt
+    assert "documents do not establish the answer" in normalized_prompt
