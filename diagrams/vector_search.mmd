@@ -1,9 +1,0 @@
-flowchart LR
-  Q[User query] --> EMB[Query embedding]
-  EMB --> QV[Query vector]
-  DB[(Stored chunk vectors)] --> ANN[Nearest-neighbour index]
-  QV --> ANN
-  ANN --> TOP[Top-K candidate IDs]
-  TOP --> DOC[Fetch chunk text + metadata]
-  DOC --> OUT[Candidate passages]
-  NOTE[Exact search: compare all vectors. ANN: explore index structure for speed, with possible recall trade-off.]
