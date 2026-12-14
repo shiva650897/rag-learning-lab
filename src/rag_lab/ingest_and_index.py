@@ -5,8 +5,8 @@ import chromadb
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 
-from rag_lab.ingestion.load_documents import load_text_documents
 from rag_lab.ingestion.chunk_documents import make_chunks
+from rag_lab.ingestion.load_documents import load_text_documents
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "sample_docs"
@@ -28,7 +28,10 @@ def main() -> None:
     # This intentionally replaces only the local learning index, never source files.
     DB_DIR.mkdir(parents=True, exist_ok=True)
     client = chromadb.PersistentClient(path=str(DB_DIR))
-    existing_names = {collection.name for collection in client.list_collections()}
+    existing_names = {
+        collection if isinstance(collection, str) else collection.name
+        for collection in client.list_collections()
+    }
     if COLLECTION in existing_names:
         client.delete_collection(COLLECTION)
 
