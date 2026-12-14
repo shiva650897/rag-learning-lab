@@ -1,0 +1,20 @@
+flowchart TD
+  subgraph INDEXING["Offline — indexing"]
+    D[Company policy files] --> P[Parse / OCR]
+    P --> M[Clean text + metadata]
+    M --> C[Chunk]
+    C --> E[Embed each chunk]
+    E --> V[(Vector database)]
+    M --> S[(Source document store)]
+  end
+  subgraph QUERY["Online — query"]
+    U[User question] --> A[Authenticate + ACL]
+    A --> QE[Embed query]
+    QE --> R[Top-K search]
+    V --> R
+    R --> F[Filter / deduplicate]
+    F --> X[Build evidence prompt]
+    S --> X
+    X --> L[LLM]
+    L --> O[Answer + source citations]
+  end
