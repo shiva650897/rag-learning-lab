@@ -4,7 +4,12 @@ from rag_lab.retrieval.parent_child import ChildChunk, ParentSection, expand_to_
 
 
 def test_bm25_prioritizes_exact_terms():
-    texts = ["annual leave policy and entitlement", "insurance coverage for dependants"]
+    # Three documents make the matching terms discriminative under BM25 IDF.
+    texts = [
+        "annual leave policy and entitlement",
+        "insurance coverage for dependants",
+        "annual leave balance and carry forward",
+    ]
     ranking = bm25_rank("insurance dependants", texts)
     assert ranking[0] == 1
 
