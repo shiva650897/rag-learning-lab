@@ -4,7 +4,13 @@ from rag_lab.retrieval.parent_child import ChildChunk, ParentSection, expand_to_
 
 
 def test_bm25_prioritizes_exact_terms():
-    texts = ["annual leave policy and entitlement", "insurance coverage for dependants"]
+    # A third unrelated document avoids BM25Okapi's negative-IDF edge case
+    # when the corpus contains only two documents.
+    texts = [
+        "annual leave policy and entitlement",
+        "insurance coverage for dependants",
+        "office attendance and working hours",
+    ]
     ranking = bm25_rank("insurance dependants", texts)
     assert ranking[0] == 1
 
