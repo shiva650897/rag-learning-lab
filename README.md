@@ -7,9 +7,9 @@ A practical repository for learning Retrieval-Augmented Generation, advanced ret
 ## Learning path
 1. Read `notes/01_rag_fundamentals.md`.
 2. Explore the Mermaid diagrams in `diagrams/`.
-3. Run ingestion and retrieval.
-4. Experiment with hybrid search, parent-child retrieval and reranking.
-5. Study [Hierarchical Enrichment & Retrieval](notes/03_hierarchical_enrichment_and_retrieval.md) and its [architecture diagram](diagrams/hierarchical_rag.mmd).
+3. Run standard ingestion and retrieval.
+4. Run the offline hierarchy builder: `python scripts/build_hierarchy.py`.
+5. Read [Hierarchical Enrichment & Retrieval](notes/03_hierarchical_enrichment_and_retrieval.md) and view [its architecture](diagrams/hierarchical_rag.mmd).
 
 ## Quick start
 Python 3.10–3.12 supported; CI uses Python 3.11.
@@ -22,21 +22,20 @@ pip install -r requirements.txt
 pip install -e .
 python -m rag_lab.ingest_and_index
 python -m rag_lab.ask "How many days of annual leave are available?" --k 3
+python scripts/build_hierarchy.py
 ```
 
-First ingestion downloads the local embedding model. The demo rebuilds its local Chroma collection on each run; the database is stored in ignored `chroma_db/`.
+The first embedding run downloads the local Sentence Transformers model. The hierarchy builder performs local enrichment and MiniBatchKMeans clustering, then writes `chroma_db/hierarchy_index.json`. This generated index is ignored by Git. It does not call a paid LLM API.
 
 Run checks with `pytest -q` and `bash scripts/smoke_test.sh`.
-
-The starter demonstrates local Sentence Transformers embeddings, Chroma indexing and retrieval. It does not yet call an LLM to generate a final natural-language answer; connect an LLM provider separately.
 
 ## Structure
 - `notes/` — fundamentals, advanced retrieval and hierarchical enrichment
 - `diagrams/` — Mermaid architecture diagrams
 - `sample_docs/` — fictional policies
-- `src/rag_lab/` — ingestion, retrieval and prompting code
+- `src/rag_lab/` — ingestion, retrieval and enrichment code
+- `scripts/` — ingestion smoke test and hierarchy builder
 - `tests/` — deterministic unit tests
-- `scripts/` — end-to-end smoke test
 - `.github/workflows/` — lightweight CI
 - `exercises/` — hands-on tasks
 
