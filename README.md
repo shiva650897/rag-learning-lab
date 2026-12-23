@@ -8,8 +8,9 @@ A practical repository for learning Retrieval-Augmented Generation, advanced ret
 1. Read `notes/01_rag_fundamentals.md`.
 2. Explore the Mermaid diagrams in `diagrams/`.
 3. Run standard ingestion and retrieval.
-4. Run the offline hierarchy builder: `python scripts/build_hierarchy.py`.
-5. Read [Hierarchical Enrichment & Retrieval](notes/03_hierarchical_enrichment_and_retrieval.md) and view [its architecture](diagrams/hierarchical_rag.mmd).
+4. Build the offline hierarchy: `python scripts/build_hierarchy.py`.
+5. Query it online: `python scripts/ask_hierarchical.py "Can I add my parents to the health insurance plan?"`.
+6. Read [Hierarchical Enrichment & Retrieval](notes/03_hierarchical_enrichment_and_retrieval.md).
 
 ## Quick start
 Python 3.10–3.12 supported; CI uses Python 3.11.
@@ -20,12 +21,11 @@ source .venv/bin/activate  # Windows: .venv\\Scripts\\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 pip install -e .
-python -m rag_lab.ingest_and_index
-python -m rag_lab.ask "How many days of annual leave are available?" --k 3
 python scripts/build_hierarchy.py
+python scripts/ask_hierarchical.py "Can I add my parents to the health insurance plan?" --groups 3 --k 5
 ```
 
-The first embedding run downloads the local Sentence Transformers model. The hierarchy builder performs local enrichment and MiniBatchKMeans clustering, then writes `chroma_db/hierarchy_index.json`. This generated index is ignored by Git. It does not call a paid LLM API.
+The first embedding run downloads the local Sentence Transformers model. The hierarchy builder performs local enrichment and MiniBatchKMeans clustering, then writes `chroma_db/hierarchy_index.json`. Query time embeds the question, routes through representatives, expands their child IDs and ranks original chunks. A flat fallback protects against stale representative links. No paid API or cloud service is used.
 
 Run checks with `pytest -q` and `bash scripts/smoke_test.sh`.
 
@@ -34,7 +34,7 @@ Run checks with `pytest -q` and `bash scripts/smoke_test.sh`.
 - `diagrams/` — Mermaid architecture diagrams
 - `sample_docs/` — fictional policies
 - `src/rag_lab/` — ingestion, retrieval and enrichment code
-- `scripts/` — ingestion smoke test and hierarchy builder
+- `scripts/` — hierarchy builder and query entry points
 - `tests/` — deterministic unit tests
 - `.github/workflows/` — lightweight CI
 - `exercises/` — hands-on tasks

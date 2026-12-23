@@ -28,35 +28,28 @@ Millions of citizens have concerns. Representatives discuss themes, but they do 
 
 The current baseline is deterministic and local. Entity extraction is heuristic, not production NER. Summaries are extractive, not LLM-generated. For sensitive corpora, validate ACLs and metadata before indexing; never use generated summaries as authoritative policy.
 
-## Run it
+## Online query pipeline
+
+1. Embed the user's question with the same embedding model.
+2. Rank representative vectors and select the best matching groups.
+3. Expand the selected representatives to their original child chunk IDs.
+4. Rank only those original chunks by cosine similarity and return source metadata.
+5. If representative links are stale, use the flat-index fallback.
+
+Run it:
 
 ```bash
-pip install -r requirements.txt
-pip install -e .
 python scripts/build_hierarchy.py
-pytest -q tests/test_hierarchical_enrichment.py tests/test_hierarchical_retrieval.py
+python scripts/ask_hierarchical.py "Can I add my parents to the health insurance plan?" --groups 3 --k 5
 ```
 
-The script uses the fictional `sample_docs/` policies and writes `chroma_db/hierarchy_index.json` (ignored by Git). The first run downloads the embedding model. No paid API or cloud service is used.
-
-## Online retrieval
-
-1. Embed and classify the query.
-2. Search top-level representatives.
-3. Descend into selected groups and expand child IDs.
-4. Search original chunks with dense + BM25 retrieval.
-5. Apply ACL/version/effective-date filters and rerank.
-6. Generate an answer only from verified source chunks, with citations.
-
-Example: “Can I add my parents to the employee health plan?” routes to dependent coverage, then retrieves the original insurance-policy paragraph. The group summary is not final evidence.
+This prototype returns evidence, not a generated answer. Add BM25, ACL/version filters and reranking before production; keep the original source chunks as the answer evidence.
 
 ## Three complementary representations
 
 - **Semantic hierarchy:** broad topic navigation and corpus-level questions.
 - **Knowledge graph:** entities and relationships for multi-hop questions.
 - **Evidence index:** original chunks with dense vectors, BM25 and provenance.
-
-A query router can combine paths. Direct factual questions can go straight to evidence; broad questions benefit from hierarchy; relationship questions may need graph + evidence.
 
 ## Evaluation
 
