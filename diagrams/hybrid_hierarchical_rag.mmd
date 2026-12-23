@@ -1,0 +1,18 @@
+flowchart TD
+    A[User question] --> B[Local query embedding]
+    B --> C[Representative vector routing]
+    C --> D[Expand child chunk IDs]
+    D --> E{Valid candidates?}
+    E -- No --> F[Flat-index fallback]
+    E -- Yes --> G[Candidate source chunks]
+    F --> G
+    G --> H[Dense cosine ranking]
+    G --> I[BM25 lexical ranking]
+    H --> J[Reciprocal Rank Fusion]
+    I --> J
+    J --> K{CrossEncoder enabled?}
+    K -- Yes --> L[Local CrossEncoder reranking]
+    K -- No --> M[Top evidence chunks]
+    L --> M
+    M --> N[Original text + source metadata]
+    N --> O[Future grounded answer generation]
