@@ -1,0 +1,21 @@
+flowchart TD
+  subgraph OFFLINE[Offline enrichment and indexing]
+    A[Documents] --> B[Parse and preserve provenance]
+    B --> C[Chunk and enrich metadata]
+    C --> D[Generate chunk embeddings]
+    D --> E[Semantic clustering]
+    E --> F[Cluster representatives]
+    F --> G[Optional higher hierarchy levels]
+    C --> H[Original evidence index]
+    F --> I[Representative index]
+  end
+  subgraph ONLINE[Online query path]
+    Q[User question] --> R[Query embedding and routing]
+    R --> I
+    I --> S[Select relevant groups]
+    S --> T[Expand child chunk IDs]
+    T --> H
+    H --> U[ACL and version filters]
+    U --> V[Hybrid retrieval and reranking]
+    V --> W[Grounded answer with citations]
+  end
